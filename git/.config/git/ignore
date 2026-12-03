@@ -65,3 +65,4 @@ CLAUDE.md
 .pi-subagents
 .agents/skills/m-*
 .calude/skills/m-*
+**/.claude/settings.local.json
