@@ -80,7 +80,7 @@
       "keycastr" # show keys being typed (for recording)
 
       # ai agents
-      # "claude"
+      "claude" # claude desktop
       "claude-code"
     ];
   };
