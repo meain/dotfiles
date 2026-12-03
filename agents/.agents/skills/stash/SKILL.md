@@ -32,7 +32,7 @@ Turn a paste into a few lines in the existing vault notes. Not an archive of the
 5. **Distill**, then check each line against "would I look this up again?". Cut what fails.
 6. **Clean links.** Strip tracking and proxy bits (`McasTsid`, `McasCtx`, `utm_*`, `.mcas.ms`, session tokens). Skip links that only work in one session and name the item in plain text instead.
 7. **Dedupe** against what the note already says. Update in place rather than adding a near-duplicate.
-8. **Write** with Edit/Write. If a new note was created, open it once in Obsidian (`open "obsidian://open?path=<url-encoded>"`, `dangerouslyDisableSandbox: true`). Don't reopen after edits.
+8. **Write** with Edit/Write. If a new note was created, don't open it yourself: show an "Open in Obsidian" button (`widget_show` with an `open` button, URL `obsidian://open?path=<url-encoded>`). No button for edits to existing notes.
 9. **Report in 2-3 lines:** where it went, what was kept, what was left out. Offer to add anything I dropped.
 
 ## Don'ts

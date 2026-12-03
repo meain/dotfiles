@@ -9,11 +9,11 @@
 
 ## Project Structure
 
-- In any Veeam project (`/Users/meain/dev/veeam/`), refer to `/Users/meain/dev/mdocs/reference/veeam-repo-map.md` for how repos connect, dependency graphs, deployment flows, useful scripts/commands, and which repo to change for a task. If it is inaccurate or incomplete, update it.
+- In any Veeam project (`/Users/meain/dev/veeam/`), refer to `/Users/meain/.local/share/sbdb/Veeam/VDC Overview.md` for general Veeam info: how repos connect, KaaS and EARN deployment, dependency graphs, deployment flows, useful scripts/commands, and which repo to change for a task. If it is inaccurate or incomplete, update it.
 - Each project has `.mdocs` and `.mscripts` folders in its root with project docs and scripts. They show how I work on the project and how to do certain things. Use the `save-research` skill when writing to `.mdocs`.
 - Never reference `.mdocs`/`.mscripts` paths from committed code, comments, PRs, or any file outside `.mdocs`/`.mscripts` (taskwarrior tasks are the only other exception). Inline the relevant detail instead.
 - Generated artifacts for a project (runbooks, docs, reports) go in `.martifacts` in the project root (create if missing). Throwaway files still go in `/tmp`.
-- Cross-project research, guides, runbooks, reference docs, and workflows live in `/Users/meain/dev/mdocs/`, with the same category structure as project-level `.mdocs/`. `workflows/` there defines structured processes combining Jira, Confluence, and the vault. Suggest updates if anything is outdated or wrong.
+- Cross-project research, guides, runbooks and reference docs live in the sbdb vault (the `/vault` skill covers placement; Veeam topics go under `Veeam/`), not in a global mdocs folder. Suggest updates if anything is outdated or wrong.
 - We use nix in almost all projects. If there is a `flake.nix`, add new tools/CLIs through it, not homebrew.
 
 ## Version Control & PRs
@@ -97,7 +97,8 @@ When no built-in tool fits:
 
 - Backlog: `/Users/meain/.local/share/sbdb/Backlog/Backlog.md` (today's tasks are near the top). Detailed task notes are in `/Users/meain/.local/share/sbdb/Tasks/YYYY-MM/<Task Name>.md`, linked from the backlog as `[[Tasks/YYYY-MM/Task Name]]`. Use the `/vault` skill for these notes.
 - Keep task notes to exactly what I ask for. If I ask for a path and a link, write only those, with no summary, numbers, other files or follow-ups unless I say so.
-- After saving anything to the vault (`/Users/meain/.local/share/sbdb`), open the note in Obsidian once with `open "obsidian://open?path=<url-encoded absolute path>"` (with `dangerouslyDisableSandbox: true`). Don't reopen after later edits.
+- Every new or moved task note gets a backlog entry: add `- [x] [[Tasks/YYYY-MM/Task Name]]` under a `### YYYY-MM-DD (Weekday)` heading for the day the work happened, at the end of the `## Before` section of the backlog. Don't leave a task note unlinked from the backlog.
+- Never open vault notes (`/Users/meain/.local/share/sbdb`) in Obsidian yourself. When you create a new note, show an "Open in Obsidian" button (`widget_show` with an `open` button, URL `obsidian://open?path=<url-encoded absolute path>`). When you only update an existing note, don't open it and don't add a button.
 - Two vaults: sbdb (`/Users/meain/.local/share/sbdb`) is the vault for human notes (mine); aidb (`/Users/meain/dev/src/aidb`) is the vault for agent notes: the master agent's own repo for memory, notes, research write-ups (`research/YYYY-MM-DD-<topic>.md`), recurring tasks and Dashy schedules. When I say "store this in aidb" (or the agent vault) or "save notes for later", write to aidb, not sbdb; read its `AGENTS.md` first. It's a jj repo; commit after each change, never push.
 - Dotfiles are in `/Users/meain/.dotfiles`, stowed into my home directory.
 - Bookmarks: `/Users/meain/.local/share/bookmarks.md`
@@ -110,12 +111,7 @@ When no built-in tool fits:
 ## Working Environment (Dashy)
 
 - I do all my AI-assisted development in Dashy (source: `/Users/meain/dev/src/dashy`), my own macOS app that runs many Claude Code agents side by side. You are most likely one of those agents, and I may be juggling several at once, so finish clearly and say what you need from me.
-- Dashy's chat renders markdown images and mermaid diagrams inline. A line that is only `![alt](path-or-url)` shows the image (an `https://` URL, `file://` URL or absolute path), and a ` ```mermaid ` block shows a diagram (drawn by the bundled pele renderer; no install needed once your Dashy build includes it). Clicking either opens the image viewer. Use them in replies instead of `show_file` when showing a picture or diagram.
 - When explaining a flow, architecture, or data path inline in chat, use a ` ```mermaid ` diagram instead of an ASCII-art box diagram — it renders properly in Dashy's chat.
-- Dashy has a CLI (`dashy-cli`) to list, start, message, fork and wait on agents, plus scheduled (cron-style) agents. The `/dashy` skill covers how to use them.
-- Dashy handles `dashy://` links, so artifacts only I will open (HTML reports, pickers, dashboards, my bookmarks) can have buttons or links that act in Dashy: `dashy://new` pre-fills the New Agent sheet, `dashy://quick` opens the quick-agent panel filled in, and Dashy picks the repo from the text once I press ↩ (good for PR URLs), `dashy://send` puts text in an agent's message box (your own id comes from the `whoami` MCP tool, for follow-up buttons) and `dashy://open` selects an agent. Links only pre-fill; I press the key. Always build them with `dashy-cli link new|quick|send|open` (the `/dashy` skill has the details), never by hand. Use them where they save me retyping, such as follow-up buttons in a report, and skip them otherwise.
-  - Never put `dashy://` links in anything that will be shared or leave my machine (PR descriptions, Jira, Confluence, Teams or Slack messages, docs committed to a repo, reports sent to others): they mean nothing to anyone else and expose my agent ids and local paths.
-  - They need a Dashy build that has the link handler, and GitHub and Jira strip them from rendered markdown, so only use them in local HTML or other local files.
 - For long-running or multi-step work (stack bring-ups, multi-agent investigations, fix-then-retest loops, anything I'd otherwise keep asking "what's the state?" about), keep a Dashy widget up with the `dashy` MCP tools (`widget_set`, `widget_patch`) instead of narrating progress in chat. Create it early with a stable id, then patch it as steps change.
   - Put a pipeline table first (step, state, time in IST, note), then results, open questions and a live metric.
   - Give each subagent its own block index so concurrent `widget_patch` calls don't overwrite each other, and tell it to update only that block. Widgets can be scoped to the agent that made them, so a subagent's patch may fail: it should say so in its report and you update the widget from that report.
@@ -129,6 +125,8 @@ When no built-in tool fits:
 - PR text and review comments follow the stricter rules under Version Control & PRs.
 - When giving me several options to pick from in chat, number them so I can reply with just the numbers (e.g. "1, 3, 5"). This is an exception to the no-numbering rule for markdown documents.
 - When you need a decision or confirmation from me (post this Jira comment? mark the PR ready? which option?), ask with an inline `widget_show` that has `action` buttons (`action` = the message sent back to you, e.g. "Post it", "Skip", "Change it"), not a plain-text question. Show the exact content under decision (comment text, message, diff summary) in the widget above the buttons, and mark the recommended button `primary`. Button labels carry no numbers. Use `confirm: true` on destructive or outward-facing actions. Fall back to numbered chat options only when a widget can't express the choice. Load the tool with ToolSearch `select:mcp__dashy__widget_show` if it isn't available yet.
+- For a drafted reply to an existing external thread (Teams, Slack, etc.) shown via `widget_show`: use a plain `markdown` block with the message text (no bold header, no `callout` tone/color), then a `buttons` block with a `copy` button (`markdown: true`, text written as actual markdown — blank line between paragraphs, `- ` for bullets, never hand-written HTML like `<br>`, since the app renders the markdown to HTML/RTF itself; not `action` — it must not message the agent back) labeled "Copy for Teams", and an `open` button linking to the thread being replied to. Skip the `open` button entirely if you don't have the exact thread/message link to send them to, and say nothing about it being missing.
+  - Always write every ticket, PR, doc or dashboard the message mentions as a markdown link (`[VMCP-1234](url)`, `[repo#12](url)`), in both the shown block and the `copy` text.
 
 ### Speech-to-text input
 

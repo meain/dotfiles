@@ -35,7 +35,7 @@ Ask the user or infer from context:
   Save to `.mdocs/<category>/` in the project root (see Phase 2b for categories).
   Create the directory if it does not exist.
 - **Generic / cross-project research** (general knowledge, tools, techniques):
-  Save to `/Users/meain/dev/mdocs/<category>/` using the same category system as project-specific research (see Phase 2b). Create the directory if it does not exist.
+  Save as a note in the vault at `/Users/meain/.local/share/sbdb` (use the `vault` skill for placement and conventions, e.g. `Veeam/` for Veeam topics), not as an mdocs file.
 
 If it is unclear whether the research is project-specific or generic, **ask the user**.
 
