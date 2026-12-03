@@ -16,6 +16,7 @@ apps.cal = "com.apple.iCal"
 apps.kitty = "net.kovidgoyal.kitty"
 apps.dashy = "dev.meain.dashy"
 apps.gloss = "dev.meain.gloss"
+apps.claude = "com.anthropic.claudefordesktop"
 
 -- role assignments
 apps.browser = apps.firefox
