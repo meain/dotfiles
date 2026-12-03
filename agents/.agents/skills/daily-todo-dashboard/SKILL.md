@@ -77,9 +77,15 @@ Keep it short. Only things the backlog does not already track.
    alerts, workflow cards, all-hands and meeting-chat chatter, and anything I sent. Before
    adding an ask, check whether I already replied after it or whether someone else answered
    in the same chat.
+   For every channel post of mine that has replies (including my posts from the last working
+   day), read the full reply list with `parentMessageId`. A thread counts as answered when my
+   latest message in it is newer than the last message from anyone else. Only list a thread
+   whose last message is someone else's.
 7. Calendar (optional section): `timeout 90 ,calendar-today` with
    `dangerouslyDisableSandbox: true`. It can hang; if it fails, say so in the reply.
-8. Post the board entry, call `archive_when_done`, and finish.
+8. Re-check right before posting: re-read the reply list of every thread you are about to list
+   (`parentMessageId`), and drop any thread where I have since replied. Then post the board
+   entry, call `archive_when_done`, and finish.
 
 ## Verify before adding
 
