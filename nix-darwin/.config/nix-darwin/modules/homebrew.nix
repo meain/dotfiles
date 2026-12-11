@@ -78,6 +78,7 @@
       # "meetingbar" # next meeting in bar
       "obs" # screen recording
       "keycastr" # show keys being typed (for recording)
+      "fluidvoice" # dictation
 
       # ai agents
       "claude" # claude desktop
