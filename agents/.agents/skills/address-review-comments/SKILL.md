@@ -68,6 +68,17 @@ a comment that has already been dealt with:
 
 ### 3. Research and present as a numbered list
 
+For more than a handful of comments (or any batch the user will decide on), don't
+use `/html-picker`. Render the decision page with
+`~/.claude/skills/reviewable/review-threads-page.py spec.json <project>/.martifacts/<name>.html`
+(spec format in the script's docstring): list-and-detail with filters (status, code fix or reply only, trivial, test, verdict, author, PR) and stat tiles; per thread the full
+reviewer text and replies, the GitHub thread link, a "what I found" box, folded
+code, radio options (recommended fix, alternative, leave it and reply, skip), a
+notes box and Send to agent. Each thread gets pills: verdict (valid / partly valid /
+already fixed / wrong), `trivial` for nit-sized fixes, `test` when the issue is in
+test code. Give the user the path; don't open it. Parked threads get a page of
+their own later.
+
 For each comment: re-check it against the *current* shape of the code (line
 numbers and even the code itself may have moved since the review was
 posted), then propose a concrete fix. Present all comments as a numbered
