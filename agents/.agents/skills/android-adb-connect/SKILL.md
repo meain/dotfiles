@@ -43,6 +43,18 @@ adb -s <device-id> shell getprop ro.product.model
 
 Use that ID with `-s` for all subsequent commands.
 
+Other devices exist too, e.g. a Galaxy Tab A9 tablet (`SM-X115`). Match on `ro.product.model` and don't assume the S25.
+
+## When adb fails from Dashy: macOS is likely blocking it
+
+Symptom: `adb pair` fails with `protocol fault (couldn't read status message)`, `adb connect` fails with `No route to host`, or a paired device won't reconnect, while `ping` and `nc -vz <ip> <port>` from the same shell succeed. `$TMPDIR/adb.$(id -u).log` shows `network.cpp ... failed to connect ... No route to host` (adb's server logs this; the client message is vague, so read the log first).
+
+Cause (most likely, not fully verified): macOS Local Network privacy denies the background adb server that was started from a Dashy/Claude process. `EHOSTUNREACH` is how macOS reports that denial. A fresh server, another adb build, or `dangerouslyDisableSandbox: true` does not fix it, so don't loop on those.
+
+Fix: have the user run the adb server from a normal macOS terminal app (Terminal.app, or whichever terminal already has Local Network access), so the server belongs to that app. They run `adb kill-server && adb start-server`, then pair/connect there (for QR, run `qr-pair.sh` there). Once the device shows in `adb devices`, drive it from the agent with `-s <id>` and **don't restart the server** from the agent, or it goes back to being Dashy's process. Alternatively the user enables Dashy in System Settings → Privacy & Security → Local Network and restarts Dashy.
+
+QR pairing (`qr-pair.sh`) run from the user's own terminal works reliably, so prefer it over pairing codes and have the user run it there.
+
 ## Step 2 — connect
 
 ### Already paired (the common case)
@@ -81,7 +93,7 @@ Gotchas, all hit in practice:
 
 - **Timing:** the phone advertises `_adb-tls-pairing._tcp` only while **Pair device with QR code** (the camera screen) is open. The script waits about 120 s, and the user can't reply while it blocks. So first ask the user to open the camera screen and say "ready", then start the script and tell them to scan straight away. Each run makes a new QR with a new password, so a scan of an old image never works (the phone just spins).
 - **`adb mdns services` is empty on this Mac**, so discovery goes through `dns-sd` (`-B` to browse, `-L` for host and port, `-G v4` for the IP). When parsing `-G`, match rows where `$2=="Add"`; the header line also contains "Add".
-- **`error: protocol fault (couldn't read status message)`** from `adb pair` means the local adb server is stale (one had been up for days), not that the phone is wrong. `adb kill-server && adb start-server`, then re-run with a fresh scan. It's safe when no devices are attached.
+- **`error: protocol fault (couldn't read status message)`** from `adb pair` means the local adb server is stale (one had been up for days) or, if it persists after a restart, that macOS is blocking the server (see the Dashy section above), not that the phone is wrong. `adb kill-server && adb start-server`, then re-run with a fresh scan. It's safe when no devices are attached.
 - **Stray `dns-sd` processes** can be left behind by interrupted runs; `pkill dns-sd`.
 - The script writes `ip:port password` to `/tmp/adb-qr.last` so a failed `adb pair` can be retried without scanning again, while the phone is still on the camera screen.
 - Don't use `tr ... | head -c` for random strings under `set -o pipefail` (SIGPIPE, exit 141); the script uses `openssl rand -hex`.

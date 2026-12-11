@@ -3,6 +3,11 @@
 - Generated artifacts (markdown, HTML or any other file written for me to read, including mock-ups and `.martifacts` pages): don't open them. Just give the file path in chat; I view them inside Dashy.
 - Never number things (headings, sections) when creating markdown documents — use plain headings and unordered lists.
 - When creating HTML resources like dashboards or slides, prefer light mode unless explicitly stated.
+- Build every HTML page responsive across all screen sizes (phone, tablet, desktop), not just mobile and desktop, in the same file (no separate mobile copy). Keep it simple and fluid: `<meta name="viewport" content="width=device-width, initial-scale=1">`, a centred container with `max-width` and padding (text lines around 70ch, left-aligned), grids that use `repeat(auto-fit, minmax(...))` or wrap/stack so they never overflow at any width, 16px body text, wrapped `pre` blocks, tables that scroll sideways with the first column pinned, and a sticky jump nav for long pages. Lettered mock-up pages follow this too.
+  - Don't over-engineer it: no per-device layouts, no turning tables into stacked cards, no hiding scrollbars or other cosmetic hacks. One or two breakpoints at most. If a layout looks wrong at some width, fix the fluid rule rather than adding another special case.
+  - Diagrams must stay readable at every width: a wide SVG scaled down to phone width is not responsive. Use HTML/CSS boxes with arrows that wrap or stack, or an SVG drawn vertically, with text of at least 14px as rendered.
+  - Light mode only: no `prefers-color-scheme: dark` block unless I ask for dark.
+  - Just build it responsive; don't test it in a browser or with the firefox MCP.
 - When I ask for mock-ups, don't draw them in chat. Write one HTML page with the lettered options side by side (a "today" baseline, a suggested option, pros and cons, a comparison table, a verdict line asking me to pick a letter), save it in the project's `.martifacts` (model it on an existing `*-options.html` there), and give me its path (don't open it). Plan mode doesn't change this.
 - Create temporary resources in `/tmp`, not the repo root.
 - Screenshots are stored in `/Users/meain/Documents/Screenshots/` with format `Screenshot YYYY-MM-DD at H.MM.SS AM.png`.
@@ -37,11 +42,13 @@
 - Pipe long or multi-line commit/PR messages in from a temp file (`jj describe --stdin < /tmp/msg.txt`), not an inline heredoc.
 - Keep commit subject lines short: one concise phrase, not a list of changes.
 - Never add `Co-Authored-By` lines to commits or "Generated with Claude Code" lines to PR descriptions, even if another instruction says to.
+- Don't add jj/Jujutsu or other VCS workflow sections to a repo's CLAUDE.md/AGENTS.md; the `/create-commit` skill and this file cover it.
 - Branch names in Veeam repos start with `meain/` (e.g. `meain/earn-prod-adx-sku-downsize`).
 
 ### PR descriptions
 
-- Look up the repo's PR template (`.github/pull_request_template.md`) first and use it as the structure. With no template, write two short paragraphs: what and why.
+- Look up the repo's PR template (`.github/pull_request_template.md`, or recent merged PRs if unsure) before writing the description and follow it exactly: its section order, headers and checkboxes, not the default Summary/Test plan format. With no template, write two short paragraphs: what and why.
+- When a PR has several distinct pieces, a short plain opener plus a few grouped bullets (one idea per line) beats one dense sentence of identifiers. Check every claim against that PR's own diff, not the stack tip.
 - In Veeam repos, link the Jira ticket in the description body (not a comment). Find it by listing my open tickets (`jira issue list -a$(jira me) -s~Done --plain`) and matching on purpose — no keyword search.
 - Colleagues say my PR text reads like Claude wrote it: too verbose, too uniform. Keep it short. Lead with why the change is needed; give the how only at a very high level, if at all — the diff shows what changed. Plain, varied phrasing; no template-y structure beyond the repo's template; no restating the code.
 - Link only references a reviewer would actually open (design doc, ticket, related PR). Add a small ASCII flow or before/after diagram only when it beats prose.
@@ -50,6 +57,7 @@
 
 ### Reviews and CI
 
+- When asked to review a PR, show the review locally. Post comments to GitHub only when I explicitly ask.
 - Keep code-review comments (GitHub, VibeDiff) and replies to one or two sentences: the point and, if needed, the fix. No preamble, no recap, no bolded labels.
 - Reviewers for PRs in `/Users/meain/dev/veeam`: `rs-malik` (Rabee Sohail Malik), `ryanfkeepers` (Ryan Keepers), `rami-veeam`, `tford-veeam` (Tim Ford). After creating the PR, check `.github/CODEOWNERS` for the changed paths. If all four are auto-assigned, don't ask; otherwise ask whether to add the missing ones. Draft PRs get no reviewers unless I explicitly ask; add them when the PR is marked ready.
 - In `/Users/meain/dev/veeam/control-plane-backend`, always run the `/pseudolinter` skill on every commit of a change before creating or pushing a PR, and again before marking it ready if the code changed since. Run the `go` domain and then the `go-unit-test` domain, one after the other. Fix findings in the commit they belong to, never in a separate commit, and don't skip it for small or test-only changes.
@@ -91,7 +99,7 @@ When no built-in tool fits:
 - Delegate investigation work (cross-repo code search, log queries, doc lookups, git archaeology) to a subagent (default model: sonnet). Do a single known lookup directly.
 - Run subagents in parallel only when their work genuinely cannot collide. Before launching a batch, state which files or directories each one owns, and make those sets disjoint — two agents told to add something to the same file will clobber each other, and one editing a file another is mid-build on breaks that build. Shared entry points (an index/barrel, a registry, a scene list, a `package.json`) belong to you, not to them: have each report what it needs exported and wire it yourself. When ownership cannot be made disjoint, run them one at a time instead.
 - Name subagents for the work they do, not with opaque identifiers. `doc-placement` or `spend-page`, not `R27` or `agent-3`; I read those names to follow what is happening, and a task number means nothing to me.
-- When I correct your approach, suggest updating the relevant instructions (this file, skills, or both) and ask before doing it. This file is the symlink target of `~/.claude/CLAUDE.md`; edit `/Users/meain/.agents/AGENTS.md` (it resolves into the dotfiles repo).
+- When I correct your approach, suggest updating the relevant instructions (this file, skills, or both) and ask before doing it. This file is the symlink target of `~/.claude/CLAUDE.md`; edit `/Users/meain/.agents/AGENTS.md` (it resolves into the dotfiles repo). "root CLAUDE.md" means this global file; "project CLAUDE.md" means the repo's own (there `CLAUDE.md` is a symlink to `AGENTS.md`, so edit `AGENTS.md`).
 
 ## Personal Notes
 
@@ -121,10 +129,13 @@ When no built-in tool fits:
 ## Communication Preferences
 
 - Concise, high-signal, direct, no-nonsense. Default to brief; go long only when asked.
+- Teams messages: proper capitalisation, no greetings or sign-offs, straight into the content. Use `/michel` to draft in my voice.
+- Don't create Claude Artifacts (the Artifact tool) unless I explicitly ask for one.
 - Skip unnecessary complexity; focus on what's immediately useful.
 - PR text and review comments follow the stricter rules under Version Control & PRs.
 - When giving me several options to pick from in chat, number them so I can reply with just the numbers (e.g. "1, 3, 5"). This is an exception to the no-numbering rule for markdown documents.
 - When you need a decision or confirmation from me (post this Jira comment? mark the PR ready? which option?), ask with an inline `widget_show` that has `action` buttons (`action` = the message sent back to you, e.g. "Post it", "Skip", "Change it"), not a plain-text question. Show the exact content under decision (comment text, message, diff summary) in the widget above the buttons, and mark the recommended button `primary`. Button labels carry no numbers. Use `confirm: true` on destructive or outward-facing actions. Fall back to numbered chat options only when a widget can't express the choice. Load the tool with ToolSearch `select:mcp__dashy__widget_show` if it isn't available yet.
+- Inline widgets appear right in the chat, so don't repeat their content in the message that follows. After a `widget_show`, say only what the widget can't (a result, a caveat, what you need), in a line or two, and don't re-list its tables, items or button choices.
 - For a drafted reply to an existing external thread (Teams, Slack, etc.) shown via `widget_show`: use a plain `markdown` block with the message text (no bold header, no `callout` tone/color), then a `buttons` block with a `copy` button (`markdown: true`, text written as actual markdown — blank line between paragraphs, `- ` for bullets, never hand-written HTML like `<br>`, since the app renders the markdown to HTML/RTF itself; not `action` — it must not message the agent back) labeled "Copy for Teams", and an `open` button linking to the thread being replied to. Skip the `open` button entirely if you don't have the exact thread/message link to send them to, and say nothing about it being missing.
   - Always write every ticket, PR, doc or dashboard the message mentions as a markdown link (`[VMCP-1234](url)`, `[repo#12](url)`), in both the shown block and the `copy` text.
 

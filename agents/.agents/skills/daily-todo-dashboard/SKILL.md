@@ -14,7 +14,7 @@ user_invocable: true
 
 Output: one Dashy board entry, nothing else. No HTML page, no widget, no long chat report.
 I read the entry, then decide what goes into the backlog. Do not edit the backlog or any
-other file. After the entry is posted, call `archive_when_done` so the agent archives
+other file; the only files you write are the research briefs under "Research briefs". After the entry is posted, call `archive_when_done` so the agent archives
 itself, then finish the turn.
 
 ## Board entry
@@ -45,6 +45,47 @@ Sections, in this order:
   the title if you have it. Every key is a link. Skip the section if nothing was dropped.
 
 Keep it short. Only things the backlog does not already track.
+
+## Action links
+
+Each actionable line ends with one or two `dashy://` links that open the New Agent sheet
+pre-filled, so I can start work on it with one click and ↩. They only pre-fill; nothing
+runs until I press ↩. Board bodies open them (needs a Dashy build with the board link
+handler; on an older build the links do nothing, so say so in the reply).
+
+- Which lines: Own PRs in Changes requested or Merge conflict (`Address`), review requests
+  (`Review`), Jira tickets (`Fix` and `Investigate`; `Investigate` only when the scope is
+  unclear). Not PRs that only wait for review or approval, not Teams, calendar or
+  "Already in your backlog".
+- Line shape: `- [ ] [DP-5678](url) title, one finding from the research · [Fix](dashy://…) · [Investigate](dashy://…)`.
+  The finding is a few words (likely repo, files, open threads, diff size), not a summary.
+- Build every link with `dashy-cli link new "<prompt>" --project <repo dir> --title "<short title>"`
+  (needs `dangerouslyDisableSandbox: true`), never by hand. Repo dir is
+  `/Users/meain/dev/veeam/<repo>` when it exists. If the repo is unknown, use
+  `dashy-cli link quick "<prompt with the PR or ticket URL>"` instead. Leave isolation,
+  model and mode at their defaults, except `--mode plan` for `Review` and `Investigate`.
+- Prompt: two or three sentences that stand alone: the item and its URL, what to do (fix,
+  investigate and report, review read-only, address the open threads), and "Read the brief
+  at <path> first". Ask before pushing or posting anywhere. No Co-Authored-By or generated
+  lines in anything it writes.
+
+## Research briefs
+
+Before posting, research every item that gets an action link. Use one haiku subagent per
+item, at most 8 in total (if there are more, research the oldest first and say how many
+were skipped). Each writes `/Users/meain/dev/src/aidb/tasks/day-plan/briefs/<YYYY-MM-DD>/<key>.md`
+(`<key>` is `DP-5678` or `repo-123`) and writes nothing else. Read-only on repos, Jira and
+GitHub.
+
+- PR with changes requested or conflict: the unresolved human threads (file, ask), failing
+  checks, and the first step.
+- Review request: what the PR does in two sentences, size, areas touched, anything risky.
+- Jira ticket: the ticket text, linked PRs, likely repo and files, open questions, the first
+  step.
+- Keep each brief under about 40 lines. Facts from this run only, with sources (URLs, file
+  paths); mark guesses as guesses.
+- The subagent returns the one-line finding for the board line. At the start of a run delete
+  `briefs/` folders older than 14 days.
 
 ## Steps
 
@@ -83,7 +124,9 @@ Keep it short. Only things the backlog does not already track.
    whose last message is someone else's.
 7. Calendar (optional section): `timeout 90 ,calendar-today` with
    `dangerouslyDisableSandbox: true`. It can hang; if it fails, say so in the reply.
-8. Re-check right before posting: re-read the reply list of every thread you are about to list
+8. Research and links: for every item that gets an action link, run the research briefs
+   (parallel haiku subagents), then build the links with `dashy-cli link`.
+9. Re-check right before posting: re-read the reply list of every thread you are about to list
    (`parentMessageId`), and drop any thread where I have since replied. Then post the board
    entry, call `archive_when_done`, and finish.
 
