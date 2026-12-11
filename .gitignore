@@ -59,3 +59,5 @@ emacs/.config/emacs/tramp
 /.agents
 /emacs/.config/emacs/multisession/files/emoji
 /agents/.agents/skills/synced
+
+/agents/.agents/skills/.trash/
