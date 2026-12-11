@@ -134,9 +134,6 @@ alias ,gcl="jj git clone --colocate"
 # arbitrary delay for the agent to complete what it is doing.
 alias sjpu="sleep 20 && jpu"
 
-# taskwarrior
-alias tsk='task rc.verbose=label -BLOCKED list'
-
 # linux only
 if [ "$OSTYPE" = "linux" ]; then
     alias caffeinate='systemd-inhibit tail -f /dev/null'
