@@ -39,7 +39,7 @@ zstyle ':completion:::::' completer _expand _complete _ignored _approximate # en
 # autocompletions
 autoload -Uz compinit
 zmodload zsh/complist
-if [[ -n ~/.zcompdump(#qN.mh+24) ]]; then
+if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
     compinit
 else
     compinit -C
