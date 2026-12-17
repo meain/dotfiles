@@ -3,7 +3,5 @@
 set -e
 
 ,picker -l 10 <$HOME/.config/datafiles/emojis.txt |
-	tee /tmp/emoji-picked | # just to see the picked emoji
+	tee /dev/stderr | # just to see the picked emoji
 	awk '{print $1}' | tr -d '\n' | pbcopy
-
-cat /tmp/emoji-picked | xargs -I{} ,center "{}"
