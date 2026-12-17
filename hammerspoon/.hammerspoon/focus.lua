@@ -84,5 +84,5 @@ bindFocus("p", apps.zed, true)
 bindFocus("e", apps.mail, true)
 bindFocus("y", apps.cal, true)
 
-hs.hotkey.bind(keys.fkey, "i", function() focusandback("ghostty") end)
+hs.hotkey.bind(keys.fkey, "i", function() focusandback("Terminal") end)
 bindFocus("'", apps.claude, true)
