@@ -1,6 +1,6 @@
 [models]
-  primary = "sonnet"
-  secondary = "haiku"
+  primary = "ling"
+  secondary = "ling"
 
 [settings]
   project_file = "AGENTS.md"
@@ -9,26 +9,15 @@
   skills_dirs = ["/Users/meain/dev/veeam/oncall-copilot-plugins/plugins/data-pipelines/skills"]
 
 [model_aliases]
-  # most used
-  goto = "flash4"
-  fast = "flash"
-  cheap = "flash4"
-  free = "openrouter/openrouter/free"
-  exp = "openrouter/stealth/space-bunny-alpha"
-  ofree = "openrouter/openrouter/free"
-
-  # groq
-  groq = "groq/openai/gpt-oss-120b"
+  # openrouter
+  ember = "openrouter/meta/muse-ember-1.1"
+  flash = "openrouter/deepseek/deepseek-v4.1-flash-1214"
+  luna = "openrouter/openai/gpt-6-luna"
+  ling = "openrouter/inclusionai/ling-3.0-flash"
 
   # ollama
   qwen = "ollama/qwen3:4b"
   jan = "ollama/hf.co/Menlo/Jan-nano-gguf:Q4_K_M"
-
-  # openrouter
-  flash = "openrouter/~deepseek/deepseek-v4-flash-latest"
-  luna = "openrouter/openai/gpt-6-luna"
-  gflash = "openrouter/z-ai/glm-5.3-flash"
-  ling = "openrouter/inclusionai/ling-3.0-flash"
 
   # anthropic
   haiku = "anthropic/claude-haiku-5-5"
@@ -36,9 +25,6 @@
   opus = "anthropic/claude-opus-5-5"
 
 [providers]
-  [providers.groq]
-    base_url = "https://api.groq.com/openai"
-    api_key_env = "GROQ_API_KEY"
   [providers.ollama]
     base_url = "http://localhost:11434"
     api_key_env = "OLLAMA_API_KEY"
