@@ -62,6 +62,7 @@ AGENTS.md
 **/.claude
 CLAUDE.md
 .osgrep
+.agent-shell
 .pi-subagents
 .agents/skills/m-*
 .calude/skills/m-*
