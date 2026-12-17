@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Print a FluidVoice meeting transcript (default: the latest meeting).
+#
+# Usage:
+#   ,fluidvoice-meeting [-l] [-t] [SESSION_ID_OR_TITLE_SUBSTRING]
+#     -l   list all meetings (newest first) and exit
+#     -t   prefix each line with [mm:ss]
+#
+# Reads ~/Library/Application Support/FluidVoice/Meetings/<id>/session.json.
+# Needs jq.
+
+set -euo pipefail
+
+root="$HOME/Library/Application Support/FluidVoice/Meetings"
+list=0
+times=0
+while getopts "lt" o; do
+  case $o in
+    l) list=1 ;;
+    t) times=1 ;;
+    *) exit 2 ;;
+  esac
+done
+shift $((OPTIND - 1))
+query="${1:-}"
+
+[ -d "$root" ] || { echo "no meetings dir: $root" >&2; exit 1; }
+
+# Session dirs sorted by startedAt, newest first: "startedAt<TAB>id<TAB>title"
+rows=$(for s in "$root"/*/session.json; do
+  jq -r '[.startedAt, .id, (.title // "")] | @tsv' "$s"
+done | sort -r)
+
+if [ "$list" = 1 ]; then
+  printf '%s\n' "$rows"
+  exit 0
+fi
+
+if [ -z "$query" ]; then
+  id=$(printf '%s\n' "$rows" | head -1 | cut -f2)
+else
+  id=$(printf '%s\n' "$rows" | rg -i -F -- "$query" | head -1 | cut -f2)
+fi
+[ -n "${id:-}" ] || { echo "no matching meeting" >&2; exit 1; }
+
+jq -r --argjson times "$times" '
+  def ts: (. / 1000 | floor) as $s
+          | "[\(($s / 60 | floor) | tostring | if length < 2 then "0" + . else . end):\(($s % 60) | tostring | if length < 2 then "0" + . else . end)]";
+  (.speakers | map({key: .id, value: .displayName}) | from_entries) as $names
+  | "# \(.title)  (\(.startedAt))\n"
+  , ( .transcriptSegments
+      | sort_by(.start.value)
+      | .[]
+      | (if $times == 1 then "\(.start.value | ts) " else "" end)
+        + "\($names[.speakerID] // "?"): \(.text)" )
+' "$root/$id/session.json"
