@@ -37,6 +37,9 @@ The goal is evidence the thing works in reality, and an honest list of what you 
 Write one light-mode HTML page to `<project>/.martifacts/<topic>-report.html` (create `.martifacts` if missing), with
 images and captured output files next to it in `<topic>-report/`. Don't commit them. Give the path in chat; don't open it.
 If a similar `*-report.html` already exists in `.martifacts`, model the styling on it.
+The report describes the final version only. Bugs you hit and fixed on the way, before/after screenshots of them, and
+"found and fixed" notes stay out of the file (mention them in chat if useful). Rerun the checks on the fixed version and
+show only those results. The exception is when the user asked for a fix, where before/after is the point.
 
 Keep it short and scannable:
 
