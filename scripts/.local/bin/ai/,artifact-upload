@@ -1,0 +1,54 @@
+#!/bin/sh
+# Publish an HTML file as a private claude.ai artifact and print its URL.
+# There is no artifact CLI, so this wraps the file into a complete document
+# if needed and has a headless `claude -p` call the artifacts MCP server.
+
+set -e
+
+if [ -z "$1" ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+    echo "Usage: $(basename "$0") <file.html> [title]"
+    echo ""
+    echo "  Publishes <file.html> as a new private artifact and prints the URL."
+    echo "  title defaults to the file's <title>, else the file name."
+    exit 1
+fi
+
+src="$1"
+[ -f "$src" ] || { echo "No such file: $src" >&2; exit 1; }
+
+title="$2"
+if [ -z "$title" ]; then
+    title=$(sed -n 's:.*<title>\(.*\)</title>.*:\1:p' "$src" | head -1)
+fi
+[ -n "$title" ] || title=$(basename "${src%.*}")
+
+dir=$(mktemp -d /tmp/artifact-upload.XXXXXX)
+trap 'rm -rf "$dir"' EXIT
+
+# Artifacts must start with a doctype and carry a claude:search meta.
+if head -c 200 "$src" | grep -qi '<!doctype html'; then
+    cp "$src" "$dir/index.html"
+else
+    {
+        printf '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
+        printf '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        cat "$src"
+        printf '\n</html>\n'
+    } >"$dir/index.html"
+fi
+
+if ! grep -q 'claude:search' "$dir/index.html"; then
+    meta="<meta name=\"claude:search\" content=\"HTML page titled ${title}. Published from a local file.\">"
+    if grep -q '</title>' "$dir/index.html"; then
+        sed "0,/<\/title>/s##</title>\n${meta}#" "$dir/index.html" >"$dir/with-meta.html"
+        mv "$dir/with-meta.html" "$dir/index.html"
+    fi
+fi
+
+# The prompt must come before --allowedTools: that flag is variadic and would
+# otherwise swallow the prompt as another tool name.
+# An API key in the environment (e.g. from a project's direnv) disables the
+# claude.ai connectors, and the artifacts server is one of them.
+env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN claude -p \
+    "First load the tool with ToolSearch query \"select:mcp__claude-artifacts__publish_files\". Then call mcp__claude-artifacts__publish_files once to create a new artifact (no slug). files: [{\"as\": \"index.html\", \"path\": \"$dir/index.html\"}], title: \"$title\", icon: \"page\". Do not call any other tool. Reply with only the url from the result." \
+    --allowedTools "mcp__claude-artifacts__publish_files" "ToolSearch"
